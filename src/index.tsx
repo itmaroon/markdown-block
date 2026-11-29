@@ -10,6 +10,7 @@ import './style.scss';
  */
 import Edit from './edit';
 import save from './save';
+import type { BlockSaveProps } from './types';
 import metadata from './block.json';
 
 registerBlockType( metadata.name, {
@@ -20,4 +21,14 @@ registerBlockType( metadata.name, {
 	),
 	edit: Edit,
 	save,
+	// ドロワー（アイコンと背景）を出力していた旧い形式
+	deprecated: [
+		{
+			apiVersion: ( metadata as { apiVersion?: number } ).apiVersion,
+			attributes: metadata.attributes,
+			supports: ( metadata as { supports?: Record< string, unknown > } )
+				.supports,
+			save: ( props: BlockSaveProps ) => save( props, true ),
+		},
+	],
 } );

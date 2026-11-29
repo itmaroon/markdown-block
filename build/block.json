@@ -94,6 +94,15 @@
         "sidebar"
       ]
     },
+    "tocTarget": {
+      "type": "string"
+    },
+    "tocHeaderStyle": {
+      "type": "object"
+    },
+    "tocSideStyle": {
+      "type": "object"
+    },
     "isEditMode": {
       "type": "boolean",
       "default": true

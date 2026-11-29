@@ -3,7 +3,7 @@ Contributors:      itmaroon
 Tags:              block, markdown, post, blog
 Requires at least: 6.4
 Tested up to:      7.1
-Stable tag:        2.1.0
+Stable tag:        2.2.0
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 Requires PHP:      8.2
@@ -63,6 +63,11 @@ OR…
 6. Responsive design with table of contents open
 
 == Changelog ==
+= 2.2.0 =
+- Added: on narrow screens (767px or less) the sidebar table of contents opens from a round button at the lower left, as a drawer that slides in from the left. Tap the button, the background or an item, or press Esc, to close it. On wider screens the table of contents stays beside the text. The button uses the theme color --itmar-accent-1.
+- Improved: rebuilt with the latest shared packages (itmar-block-packages 3.4.0). No configuration changes are required.
+- Compatibility: the button and the drawer are made in the browser, so blocks that are already saved are not affected and no post needs to be saved again. A table of contents moved with "Place sidebar TOC in" keeps working as before.
+
 = 2.1.0 =
 - Rebuilt with the latest shared packages; colors read the `--itmar-*` role variables.
 
@@ -80,6 +85,9 @@ OR…
 * Release
 
 == Upgrade Notice ==
+= 2.2.0 =
+Rebuilt with the latest shared packages. No configuration changes are required.
+
 = 2.1.0 =
 Rebuilt with the latest shared packages; colors follow the active theme. No configuration changes are required.
 

@@ -3,12 +3,19 @@ import type { BlockTemplate, CssProperties } from './types';
 interface TocRenderProps {
 	attributes: BlockTemplate[];
 	style?: CssProperties;
+	title?: string;
+	titleStyle?: CssProperties;
 }
 
-const TocRender = ( { attributes, style }: TocRenderProps ) => (
+const TocRender = ( {
+	attributes,
+	style,
+	title = 'Table of Content',
+	titleStyle,
+}: TocRenderProps ) => (
 	<div className="toc_section">
-		<h2>
-			Table of Content
+		<h2 style={ titleStyle }>
+			{ title }
 			<div className="btn_open"></div>
 		</h2>
 

@@ -2,8 +2,17 @@ import { useBlockProps, InnerBlocks } from '@wordpress/block-editor';
 import TocRender from './TocRender';
 import { borderProperty, radiusProperty } from 'itmar-block-packages';
 import type { BlockSaveProps, CssProperties } from './types';
+import { tocAreaCss, tocTitleCss, tocTitleText } from './tocStyle';
 
-export default function save( { attributes }: BlockSaveProps ) {
+/**
+ * @param withDrawer true のとき、スマホ用のドロワーのアイコンと背景を出力する。
+ *   ドロワーは廃止した（目次は、移し先のグループのドロワーで出し入れする）。
+ *   この形で保存された旧いブロックを、deprecated から検証するためのもの。
+ */
+export default function save(
+	{ attributes }: BlockSaveProps,
+	withDrawer = false
+) {
 	const {
 		mdContent,
 		blockArray,
@@ -16,6 +25,9 @@ export default function save( { attributes }: BlockSaveProps ) {
 		border_value,
 		is_toc,
 		toc_set_array,
+		tocTarget,
+		tocHeaderStyle,
+		tocSideStyle,
 	} = attributes;
 
 	//タイトルがブロックに含まれているか
@@ -43,9 +55,16 @@ export default function save( { attributes }: BlockSaveProps ) {
 				toc_set_array.includes( 'header' ) && (
 					<div
 						className="table-of-contents md_toc_header"
-						style={ { background: bgColor } }
+						style={ {
+							background: bgColor,
+							...tocAreaCss( tocHeaderStyle ),
+						} }
 					>
-						<TocRender attributes={ blockArray } />
+						<TocRender
+							attributes={ blockArray }
+							title={ tocTitleText( tocHeaderStyle ) }
+							titleStyle={ tocTitleCss( tocHeaderStyle ) }
+						/>
 					</div>
 				) }
 
@@ -62,28 +81,46 @@ export default function save( { attributes }: BlockSaveProps ) {
 				{ titles_num > 0 &&
 					is_toc &&
 					toc_set_array.includes( 'sidebar' ) && (
-						<div className="side_md_content">
-							<div className="table-of-contents md_toc_sidebar">
+						<div
+							className="side_md_content"
+							{ ...( tocTarget
+								? { 'data-toc-target': tocTarget }
+								: {} ) }
+						>
+							<div
+								className="table-of-contents md_toc_sidebar"
+								style={
+									Object.keys( tocAreaCss( tocSideStyle ) ).length
+										? tocAreaCss( tocSideStyle )
+										: undefined
+								}
+							>
 								<TocRender
 									attributes={ blockArray }
 									style={ { background: bgColor } }
+									title={ tocTitleText( tocSideStyle ) }
+									titleStyle={ tocTitleCss( tocSideStyle ) }
 								/>
 							</div>
 						</div>
 					) }
 
-				<div className="drawer_icon" id="itmar_mdBlock_hanberger">
-					<div className="drawer_icon_bars">
-						<div className="drawer_icon_bar1"></div>
-						<div className="drawer_icon_bar2"></div>
-						<div className="drawer_icon_bar3"></div>
+				{ withDrawer && (
+					<>
+					<div className="drawer_icon" id="itmar_mdBlock_hanberger">
+						<div className="drawer_icon_bars">
+							<div className="drawer_icon_bar1"></div>
+							<div className="drawer_icon_bar2"></div>
+							<div className="drawer_icon_bar3"></div>
+						</div>
 					</div>
-				</div>
 
-				<div
-					className="drawer_background"
-					id="itmar_mdBlock_drawer_background"
-				></div>
+					<div
+						className="drawer_background"
+						id="itmar_mdBlock_drawer_background"
+					></div>
+					</>
+				) }
 			</div>
 		</div>
 	);

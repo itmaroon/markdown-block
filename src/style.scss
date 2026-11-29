@@ -412,124 +412,121 @@
 		.side_md_content {
 			flex: 0 0 30%; // 伸縮しないようにし、元のサイズは30%にする
 			margin-right: 2em;
+		}
 
-			@include reset.mq(sp) {
-				box-sizing: border-box;
+		// スマホでは、本文の下に目次を縦に並べる（出し入れは、目次を移した先のグループのドロワーが担う）
+		@include reset.mq(sp) {
+			flex-direction: column;
+
+			.side_md_content {
+				flex: 0 0 auto;
 				margin-right: 0;
-				padding: 0 2em;
 				width: 100%;
-				position: fixed;
-				display: block;
-				top: 4em;
-				left: -100%;
-				height: auto;
-				max-height: 50%;
-				z-index: 40;
-				transition: all 0.5s ease 0s;
-
-				&.is-active {
-					transform: translateX(100%);
-				}
 			}
 		}
 	}
 
-	/*************
-	 ドロワーアイコン
-	 **************/
-	.drawer_icon {
-		display: none;
-		position: fixed;
-		top: 2em;
-		right: 1.6em;
-		width: 2.5em;
-		height: 2.5em;
-		border: 1px solid #000;
-		border-radius: 50%;
-		transition: all 0.5s ease 0s;
-		z-index: 110;
+	// 目次を、ブロックの外のセレクタ指定の場所へ移したとき（view.ts）。
+	// PCでは入れ物を表示から外し、目次の粘着（sticky）が、移し先の列の中で効くようにする
+	@media (min-width: 768px) {
 
-		&:hover {
-			cursor: pointer;
-		}
-
-		.drawer_icon_bars {
-			position: relative;
-			height: 100%
-		}
-
-		.drawer_icon_bar1,
-		.drawer_icon_bar2,
-		.drawer_icon_bar3 {
-			position: absolute;
-			left: 15%;
-			width: 70%;
-			height: 3px;
-			background-color: #000;
-			opacity: 1;
-			border-radius: 3px;
-			transition: all 0.5s ease 0s;
-		}
-
-		.drawer_icon_bar1 {
-			top: 30%;
-		}
-
-		.drawer_icon_bar2 {
-			top: 48%;
-		}
-
-		.drawer_icon_bar3 {
-			top: 66%;
-		}
-
-		&.is-active {
-			border: 1px solid #fff;
-
-			.drawer_icon_bar1,
-			.drawer_icon_bar2,
-			.drawer_icon_bar3 {
-				background-color: #fff;
-			}
-
-			.drawer_icon_bar1 {
-				width: 70%;
-				top: 45%;
-				left: 15%;
-				transform: rotate(45deg);
-			}
-
-			.drawer_icon_bar2 {
-				display: none;
-			}
-
-			.drawer_icon_bar3 {
-				width: 70%;
-				top: 45%;
-				left: 15%;
-				transform: rotate(-45deg);
-			}
+		&.itmar-toc-moved,
+		&.itmar-toc-moved .md_block_content,
+		&.itmar-toc-moved .side_md_content {
+			display: contents;
 		}
 	}
 
+	// 廃止したスマホ用ドロワー。昔の保存内容に残っている要素を、出さない
+	.drawer_icon,
 	.drawer_background {
-		display: none;
-		position: fixed;
-		left: 0;
-		top: 0;
-		width: 100%;
-		height: 100vh;
-		z-index: 15;
-		background-color: transparent;
-		transition: all 0.5s ease 0s;
-
-		&.is-active {
-			display: block;
-			background-color: #3E3E3E;
-			opacity: 0.7;
-		}
+		display: none !important;
 	}
+
 }
 .wp-block-post-content{
 	width: 100%;
+}
+
+// スマホ用の目次ドロワー（view.ts が、サイドバーの目次を body 直下のこの入れ物へ移す）
+.wp-block-itmar-markdown-block.itmar-toc-drawer {
+	display: none;
+
+	@include reset.mq(sp) {
+		display: block;
+
+		.itmar-toc-toggle {
+			position: fixed;
+			left: 1em;
+			bottom: 11em;
+			z-index: 10002;
+			width: 3.8em;
+			height: 3.8em;
+			padding: 0;
+			border: 0;
+			border-radius: 50%;
+			background: var(--itmar-accent-1, #032769);
+			color: #fff;
+			box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+			cursor: pointer;
+			line-height: 1;
+
+			&::before {
+				content: "\f0c9";
+				font-family: "Font Awesome 6 Free";
+				font-weight: 900;
+				font-size: 1.5em;
+			}
+		}
+
+		.itmar-toc-backdrop {
+			position: fixed;
+			inset: 0;
+			background: rgba(0, 0, 0, 0.45);
+			opacity: 0;
+			pointer-events: none;
+			transition: opacity 0.25s;
+			z-index: 10000;
+		}
+
+		.md_block_content {
+			display: block;
+		}
+
+		.side_md_content {
+			position: fixed;
+			top: 0;
+			bottom: 0;
+			left: 0;
+			z-index: 10001;
+			flex: none;
+			width: min(88vw, 380px);
+			box-sizing: border-box;
+			margin: 0;
+			padding: 1.2em 1em 6em;
+			overflow-y: auto;
+			background: var(--itmar-background, #fff);
+			transform: translateX(-105%);
+			transition: transform 0.3s;
+
+			.md_toc_sidebar {
+				margin-top: 0;
+			}
+		}
+
+		&.is-open {
+			.itmar-toc-backdrop {
+				opacity: 1;
+				pointer-events: auto;
+			}
+
+			.side_md_content {
+				transform: none;
+			}
+
+			.itmar-toc-toggle::before {
+				content: "\f00d";
+			}
+		}
+	}
 }

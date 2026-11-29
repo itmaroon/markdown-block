@@ -4,6 +4,7 @@ import 'easymde/dist/easymde.min.css';
 import { useDispatch, useSelect, dispatch } from '@wordpress/data';
 import equal from 'fast-deep-equal';
 import MultiSelect from './MultiSelect';
+import TocStyleControls from './TocStyleControls';
 import EasyMDEEditor from './EasyMDEEditor';
 import { createMarkdownBlockTemplate } from './markdownToBlocks';
 import { createBlocksFromInnerBlocksTemplate } from '@wordpress/blocks';
@@ -13,6 +14,7 @@ import {
 	PanelBody,
 	PanelRow,
 	ToggleControl,
+	TextControl,
 	Modal,
 	Notice,
 	ToolbarGroup,
@@ -150,6 +152,9 @@ export default function Edit( {
 		border_value,
 		is_toc,
 		toc_set_array,
+		tocTarget,
+		tocHeaderStyle,
+		tocSideStyle,
 		isEditMode,
 	} = attributes;
 
@@ -505,6 +510,48 @@ export default function Edit( {
 							/>
 						</PanelRow>
 					) }
+					{ is_toc && toc_set_array.includes( 'sidebar' ) && (
+						<PanelRow>
+							<TextControl
+								label={ __(
+									'Place sidebar TOC in (CSS selector)',
+									'markdown-block'
+								) }
+								help={ __(
+									'Moves the sidebar part into the element matching this selector on the front end (e.g. .my-toc-slot). Leave empty to keep it beside the content.',
+									'markdown-block'
+								) }
+								value={ tocTarget || '' }
+								onChange={ ( val: string ) =>
+									setAttributes( {
+										tocTarget: val.trim() || undefined,
+									} )
+								}
+							/>
+						</PanelRow>
+					) }
+					{ is_toc && toc_set_array.includes( 'header' ) && (
+						<TocStyleControls
+							label={ __( 'Header title style', 'markdown-block' ) }
+							value={ tocHeaderStyle }
+							onChange={ ( value ) =>
+								setAttributes( {
+									tocHeaderStyle: Object.keys( value ).length ? value : undefined,
+								} )
+							}
+						/>
+					) }
+					{ is_toc && toc_set_array.includes( 'sidebar' ) && (
+						<TocStyleControls
+							label={ __( 'Sidebar title style', 'markdown-block' ) }
+							value={ tocSideStyle }
+							onChange={ ( value ) =>
+								setAttributes( {
+									tocSideStyle: Object.keys( value ).length ? value : undefined,
+								} )
+							}
+						/>
+					) }
 				</PanelBody>
 				<PanelBody
 					title={ __( 'Style Setting', 'markdown-block' ) }
@@ -757,6 +804,11 @@ export default function Edit( {
 							mobile_val: mobile_val,
 							radius_value: radius_value,
 							border_value: border_value,
+							is_toc: is_toc,
+							toc_set_array: toc_set_array,
+							tocTarget: tocTarget,
+							tocHeaderStyle: tocHeaderStyle,
+							tocSideStyle: tocSideStyle,
 						} }
 						onProcessStart={ startProgress }
 						onProcessEnd={ closeProgress }

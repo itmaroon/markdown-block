@@ -21,6 +21,16 @@ export interface SpacingValues {
 	[ key: string ]: string | undefined;
 }
 
+/** 目次の見出し（上のタイトル）のスタイル。未設定の項目は、CSSの既定のまま */
+export interface TocTitleStyle {
+	title?: string;
+	fontFamily?: string;
+	bgColor?: string;
+	bgGradient?: string;
+	margin?: SpacingValues;
+	padding?: SpacingValues;
+}
+
 export interface ResponsiveValues {
 	margin: SpacingValues;
 	padding: SpacingValues;
@@ -40,6 +50,9 @@ export interface MarkdownAttributes {
 	border_value?: AttributeRecord;
 	is_toc: boolean;
 	toc_set_array: string[];
+	tocTarget?: string;
+	tocHeaderStyle?: TocTitleStyle;
+	tocSideStyle?: TocTitleStyle;
 	isEditMode: boolean;
 }
 
