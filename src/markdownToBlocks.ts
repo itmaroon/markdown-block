@@ -39,19 +39,30 @@ const extractRows = (
 	);
 };
 
-const listDOMToBlocks = ( element: Element ): BlockTemplate[] =>
+// 項目の中身を、太字・リンク・コードなどの装飾ごと取り出す（入れ子のリストは別のブロックになる）
+const listItemContent = ( listItem: Element ): string => {
+	const clone = listItem.cloneNode( true ) as Element;
+	clone
+		.querySelectorAll( ':scope > ul, :scope > ol, input' )
+		.forEach( ( node ) => node.remove() );
+	// 項目の間に空行があるリストは、中身が段落で包まれる
+	const paragraphs = Array.from( clone.querySelectorAll( ':scope > p' ) );
+	const html = paragraphs.length
+		? paragraphs.map( ( p ) => p.innerHTML.trim() ).join( '<br>' )
+		: clone.innerHTML;
+	return html.trim();
+};
+
+const listDOMToBlocks =( element: Element ): BlockTemplate[] =>
 	Array.from( element.children )
 		.filter( ( child ) => child.tagName.toLowerCase() === 'li' )
 		.map( ( listItem ) => {
 			const nestedList = listItem.querySelector(
 				':scope > ul, :scope > ol'
 			);
-			const textNode = Array.from( listItem.childNodes ).find(
-				( node ) => node.nodeType === 3
-			);
 			const listItemBlock: BlockTemplate = [
 				'core/list-item',
-				{ content: textNode?.textContent || '' },
+				{ content: listItemContent( listItem ) },
 			];
 
 			if ( nestedList ) {

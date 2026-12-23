@@ -174,3 +174,7 @@ msgstr ""
 
 #~ msgid "Return to Plugins Setting"
 #~ msgstr "プラグイン設定画面へ戻る"
+
+#: build/index.js
+msgid "Failed to update post IDs:"
+msgstr "更新できなかった投稿ID："

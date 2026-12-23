@@ -23,6 +23,7 @@ declare module '@wordpress/api-fetch' {
 		method?: string;
 		headers?: Record< string, string >;
 		body?: BodyInit;
+		data?: unknown;
 	};
 
 	export default function apiFetch< T = unknown >(
@@ -35,6 +36,8 @@ declare module '@wordpress/blocks' {
 		name: string,
 		settings: Record< string, unknown >
 	): unknown;
+	export function parse( content: string ): unknown[];
+	export function serialize( blocks: unknown[] ): string;
 	export function createBlocksFromInnerBlocksTemplate(
 		template: unknown[]
 	): unknown[];

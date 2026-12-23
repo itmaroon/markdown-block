@@ -5,6 +5,12 @@ import { useDispatch, useSelect, dispatch } from '@wordpress/data';
 import equal from 'fast-deep-equal';
 import MultiSelect from './MultiSelect';
 import TocStyleControls from './TocStyleControls';
+import CopyStyleToPosts from './CopyStyleToPosts';
+import {
+	getStyleKey,
+	getStyleAttributes,
+	applyStyleToBlockTemplate,
+} from './styleSync';
 import EasyMDEEditor from './EasyMDEEditor';
 import { createMarkdownBlockTemplate } from './markdownToBlocks';
 import { createBlocksFromInnerBlocksTemplate } from '@wordpress/blocks';
@@ -39,7 +45,6 @@ import {
 	marginProperty,
 	paddingProperty,
 	useIsIframeMobile,
-	UpdateAllPostsBlockAttributes,
 } from 'itmar-block-packages';
 
 import './editor.scss';
@@ -52,8 +57,6 @@ import type {
 	PostTypeInfo,
 	SpacingValues,
 } from './types';
-
-type StyleBlock = Pick< EditorBlock, 'name' | 'attributes' >;
 
 interface BlockEditorDispatch {
 	replaceInnerBlocks: (
@@ -72,67 +75,6 @@ interface MarkdownSourceValues {
 	innerBlocks: EditorBlock[];
 	blockArray: BlockTemplate[];
 }
-
-const getStyleKey = ( block?: StyleBlock | null ): string | undefined => {
-	if ( ! block ) return undefined;
-
-	const tagMap: Record< string, unknown > = {
-		'itmar/design-title': block?.attributes.headingType,
-		'core/paragraph': 'P',
-		'itmar/code-highlight': 'PRE',
-		'core/image': 'IMG',
-		'core/quote': 'BLOCKQUOTE',
-		'core/list':
-			block?.attributes.list_type ||
-			( block?.attributes.ordered ? 'OL' : 'UL' ),
-		'core/table': 'TABLE',
-	};
-
-	const styleKey = tagMap[ block.name ];
-	return typeof styleKey === 'string' ? styleKey : undefined;
-};
-
-const getStyleAttributes = (
-	attributes: AttributeRecord = {}
-): AttributeRecord => {
-	const styleAttributes = { ...attributes };
-	[
-		'headingContent',
-		'content',
-		'url',
-		'headingID',
-		'codeArea',
-		'fileName',
-		'citation',
-		'head',
-		'body',
-		'foot',
-		'id',
-		'ordered',
-		'list_type',
-	].forEach( ( attributeName ) => delete styleAttributes[ attributeName ] );
-
-	return styleAttributes;
-};
-
-const applyStyleToBlockTemplate = (
-	template: BlockTemplate[],
-	styleKey: string,
-	styleAttributes: AttributeRecord
-): BlockTemplate[] =>
-	template.map( ( templateItem ) => {
-		const [ blockName, blockAttributes = {} ] = templateItem;
-		if (
-			getStyleKey( { name: blockName, attributes: blockAttributes } ) !==
-			styleKey
-		) {
-			return templateItem;
-		}
-
-		const nextTemplateItem = [ ...templateItem ] as BlockTemplate;
-		nextTemplateItem[ 1 ] = { ...blockAttributes, ...styleAttributes };
-		return nextTemplateItem;
-	} );
 
 export default function Edit( {
 	attributes,
@@ -793,7 +735,7 @@ export default function Edit( {
 									'markdown-block'
 							  ) }
 					</p>
-					<UpdateAllPostsBlockAttributes
+					<CopyStyleToPosts
 						postType={ selectedSlug.rest_base }
 						blockName="itmar/markdown-block"
 						newAttributes={ {

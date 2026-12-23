@@ -186,3 +186,7 @@ msgstr ""
 msgctxt "block title"
 msgid "Mark Down"
 msgstr ""
+
+#: build/index.js
+msgid "Failed to update post IDs:"
+msgstr ""
